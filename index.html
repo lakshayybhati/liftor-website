@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liftor — Built Different</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Imbue:opsz,wght@10..100,100..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        :root {
+            --primary: #FF4444;
+            --primary-rgb: 255, 68, 68;
+            --bg-jet: #0A0A0B;
+            --bg-carbon: #111214;
+            --bg-graphite: #181A1E;
+            --border-slate: #262A31;
+            --text-steel: #8B93A1;
+            --text-mist: #C9CED6;
+            --text-white: #FFFFFF;
+            --success: #22C55E;
+            --warning: #F59E0B;
+            --info: #3B82F6;
+            --error: #EF4444;
+            --gradient-red: linear-gradient(135deg, #FF6666 0%, #FF4444 45%, #C92F2F 100%);
+            --gradient-dark: linear-gradient(180deg, #181A1E 0%, #111214 100%);
+            --glow-red: radial-gradient(circle at center, rgba(255,68,68,0.18) 0%, rgba(255,68,68,0) 70%);
+        }
+
+        /* Ambient Glows */
+        .ambient-glow { position: fixed; border-radius: 50%; z-index: -1; pointer-events: none; filter: blur(120px); }
+        .ambient-glow-1 { top: -20vh; left: -20vw; width: 60vw; height: 60vh; background: var(--primary); opacity: 0.04; animation: floatGlow 20s ease-in-out infinite alternate; }
+        .ambient-glow-2 { bottom: -20vh; right: -20vw; width: 70vw; height: 70vh; background: #3B82F6; opacity: 0.03; filter: blur(150px); animation: floatGlow2 25s ease-in-out infinite alternate; }
+        @keyframes floatGlow { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(10vw, 10vh) scale(1.2); } }
+        @keyframes floatGlow2 { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(-15vw, -15vh) scale(1.1); } }
+
+        body {
+            background: var(--bg-jet);
+            color: var(--text-mist);
+            font-family: 'Inter', -apple-system, sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        h1, h2, h3, .font-display { font-family: 'Space Grotesk', sans-serif; }
+
+        .material-symbols-outlined { font-family: 'Material Symbols Outlined'; font-weight: 100; font-style: normal; }
+        .loader {
+            position: fixed; inset: 0; z-index: 9999;
+            background: var(--bg-jet);
+            display: flex; align-items: center; justify-content: center;
+            flex-direction: column; gap: 1.2rem;
+            transition: opacity 0.8s cubic-bezier(.4,0,.2,1), visibility 0.8s;
+        }
+        .loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .loader-text {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.1rem; font-weight: 600;
+            letter-spacing: 0.25em; text-transform: uppercase;
+            color: var(--text-white);
+            text-shadow: 0 0 15px rgba(255,255,255,0.4);
+            animation: pulseText 1.5s ease-in-out infinite;
+        }
+        @keyframes pulseText { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+        .loader-bar { width: 200px; height: 3px; background: rgba(255,255,255,0.05); border-radius: 4px; overflow: hidden; box-shadow: inset 0 1px 2px rgba(0,0,0,0.5); }
+        .loader-bar-fill { height: 100%; width: 0%; background: var(--primary); border-radius: 4px; transition: width 0.2s ease; box-shadow: 0 0 10px var(--primary); }
+
+        .hero-scroll { height: 500vh; position: relative; }
+
+        .hero-stage {
+            position: sticky; top: 0;
+            width: 100vw; height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden;
+            background: var(--bg-jet);
+        }
+
+        .character-wrap {
+            position: relative;
+            width: 750px; height: 750px;
+            transform-origin: center center;
+            /* Shift whole character left for visual center */
+            margin-left: -42px;
+        }
+
+        .body-part {
+            position: absolute;
+            left: 0; top: 0;
+            will-change: transform, opacity;
+            pointer-events: none;
+            transform-origin: 0 0;
+        }
+        .body-part img { display: block; }
+
+        /* ── Nav ── */
+        .site-nav {
+            position: fixed; top: 1.5rem; left: 50%; transform: translateX(-50%);
+            width: calc(100% - 2rem); max-width: 72rem;
+            z-index: 100;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0.5rem 0.5rem 0.5rem 1.25rem;
+            background: rgba(22, 22, 24, 0.6);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 9999px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .site-nav.scrolled {
+            top: 1rem;
+            background: rgba(15, 15, 17, 0.85);
+            border-color: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            padding: 0.5rem 0.5rem 0.5rem 1.25rem;
+        }
+        .nav-logo { display: flex; align-items: center; gap: 0.75rem; transition: transform 0.3s ease; text-decoration: none; }
+        .nav-logo:hover { transform: scale(1.02); }
+        .nav-logo .logo-icon-box {
+            background: var(--primary);
+            width: 32px; height: 32px;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 2px 10px rgba(255, 68, 68, 0.3);
+        }
+        .nav-logo .logo-icon-box .icon { color: white; font-size: 1.25rem; }
+        .nav-logo .wordmark { font-family: 'Inter', -apple-system, sans-serif; font-size: 1.125rem; font-weight: 600; letter-spacing: -0.01em; color: var(--text-white); }
+        .nav-links { display: none; }
+        @media (min-width: 768px) {
+            .nav-links { display: flex; align-items: center; gap: 2.5rem; position: absolute; left: 50%; transform: translateX(-50%); }
+            .nav-links a { font-size: 0.875rem; font-weight: 500; color: var(--text-mist); text-decoration: none; transition: color 0.3s ease, text-shadow 0.3s ease; }
+            .nav-links a:hover { color: var(--text-white); text-shadow: 0 0 10px rgba(255,255,255,0.3); }
+        }
+        .btn-cta {
+            position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center;
+            background: var(--primary); color: var(--text-white);
+            padding: 0.65rem 1.25rem; border-radius: 10px;
+            font-size: 0.875rem; font-weight: 600; text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); z-index: 1;
+        }
+        .btn-cta::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+            transition: left 0.5s ease; z-index: -1;
+        }
+        .btn-cta:hover::before { left: 100%; }
+        .btn-cta:hover { transform: scale(1.02); box-shadow: 0 6px 20px rgba(255,68,68,0.4); }
+
+        /* ── Marketing sections (from code.html) ── */
+        .section { padding: 6rem 1.5rem; }
+        @media (min-width: 768px) { .section { padding-left: 3rem; padding-right: 3rem; } }
+        .section-inner { max-width: 80rem; margin: 0 auto; }
+        .section-dark { background: var(--bg-carbon); color: var(--text-mist); }
+        .section-light { background: #F5F5EC; color: #0A0A0B; }
+        .section-light .text-muted { color: #64748b; }
+        .section-light .card { background: white; border: 1px solid #e2e8f0; }
+        .section-white { background: white; color: #0A0A0B; }
+        .section-white .text-muted { color: #64748b; }
+        .heading-xl { font-size: clamp(2.25rem, 4vw, 3.5rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 1rem; }
+        .heading-lg { font-size: clamp(1.75rem, 2.5vw, 2rem); font-weight: 700; margin-bottom: 0.5rem; }
+        .text-muted { color: var(--text-steel); }
+        .text-primary { color: var(--primary); }
+        .card { border-radius: 1.5rem; padding: 2rem; border: 1px solid var(--border-slate); }
+        .card-dark { background: var(--bg-graphite); color: var(--text-white); border-color: rgba(255,255,255,0.06); }
+        .card-dark .text-muted { color: var(--text-steel); }
+        .bento { display: grid; gap: 1.5rem; }
+        @media (min-width: 768px) { .bento { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, auto); } }
+        .bento .span-2 { grid-column: span 2; }
+        .bento .span-3 { grid-column: span 3; }
+        .bento .span-1 { grid-column: span 1; }
+        .icon-wrap { display: inline-flex; padding: 0.75rem; border-radius: 0.75rem; margin-bottom: 1.5rem; }
+        .icon-wrap.primary { background: rgba(var(--primary-rgb),0.2); color: var(--primary); }
+        .icon-wrap.success { background: rgba(34,197,94,0.2); color: var(--success); }
+        .material-symbols-outlined { font-size: 1.5rem; }
+        .program-grid { display: grid; gap: 2rem; }
+        @media (min-width: 768px) { .program-grid { grid-template-columns: repeat(3, 1fr); } }
+        .program-card { background: linear-gradient(180deg, rgba(24, 26, 30, 0.6) 0%, rgba(17, 18, 20, 0.95) 100%); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: var(--text-white); border: 1px solid rgba(255,255,255,0.05); border-radius: 1.5rem; padding: 2.5rem; min-height: 28rem; display: flex; flex-direction: column; position: relative; overflow: hidden; transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.4s ease; }
+        .program-card:hover { border-color: rgba(255,68,68,0.3); box-shadow: 0 25px 50px rgba(0,0,0,0.6); }
+        .program-card ul { list-style: none; margin: 1rem 0 1.5rem; }
+        .program-card li { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; color: var(--text-steel); margin-bottom: 0.75rem; }
+        .program-card .btn-card { position: relative; overflow: hidden; z-index: 1; margin-top: auto; padding: 1rem 1.5rem; border-radius: 0.75rem; background: rgba(255,255,255,0.05); color: white; font-weight: 700; border: 1px solid rgba(255,255,255,0.1); cursor: pointer; transition: all 0.3s cubic-bezier(0.4,0,0.2,1); }
+        .program-card .btn-card:hover { background: white; color: #0A0A0B; transform: translateY(-2px); box-shadow: 0 10px 20px rgba(255,255,255,0.1); }
+        .pricing-grid { display: grid; gap: 2rem; max-width: 56rem; margin: 0 auto; text-align: left; }
+        @media (min-width: 768px) { .pricing-grid { grid-template-columns: 1fr 1fr; } }
+        .pricing-card { border-radius: 1.5rem; padding: 2.5rem; display: flex; flex-direction: column; }
+        .pricing-card.light { background: white; border: 1px solid #e2e8f0; }
+        .pricing-card.dark { background: var(--bg-carbon); color: var(--text-white); border: 2px solid var(--success); position: relative; box-shadow: 0 25px 50px -12px rgba(34,197,94,0.1); }
+        .pricing-card .price { font-size: 2.25rem; font-weight: 800; font-family: 'Space Grotesk', sans-serif; }
+        .pricing-card .badge { position: absolute; top: -0.5rem; right: 2rem; background: var(--success); color: #0A0A0B; font-size: 0.65rem; font-weight: 800; padding: 0.25rem 0.75rem; border-radius: 9999px; letter-spacing: 0.1em; text-transform: uppercase; }
+        .pricing-card ul { list-style: none; flex: 1; margin: 1rem 0; }
+        .pricing-card li { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+        .pricing-card .btn-price { width: 100%; padding: 1rem; border-radius: 0.75rem; font-weight: 700; cursor: pointer; transition: all 0.2s; border: none; }
+        .pricing-card .btn-price.outline { border: 2px solid #0A0A0B; background: transparent; color: #0A0A0B; }
+        .pricing-card .btn-price.outline:hover { background: #0A0A0B; color: white; }
+        .pricing-card .btn-price.primary { background: var(--primary); color: white; box-shadow: 0 10px 40px -10px rgba(var(--primary-rgb),0.3); }
+        .pricing-card .btn-price.primary:hover { filter: brightness(1.1); }
+        .footer { background: var(--bg-carbon); color: var(--text-mist); padding: 5rem 1.5rem 4rem; }
+        @media (min-width: 768px) { .footer { padding-left: 3rem; padding-right: 3rem; } }
+        .footer-inner { max-width: 80rem; margin: 0 auto; }
+        .footer-grid { display: grid; gap: 3rem; margin-bottom: 4rem; }
+        @media (min-width: 768px) { .footer-grid { grid-template-columns: 1fr auto auto auto; } }
+        .footer h4 { font-weight: 700; margin-bottom: 1.5rem; color: var(--text-white); }
+        .footer ul { list-style: none; }
+        .footer ul li { margin-bottom: 1rem; }
+        .footer a { color: var(--text-steel); text-decoration: none; font-size: 0.875rem; transition: color 0.2s; }
+        .footer a:hover { color: var(--primary); }
+        .footer-bottom { padding-top: 3rem; border-top: 1px solid var(--border-slate); display: flex; flex-direction: column; gap: 1.5rem; align-items: center; justify-content: space-between; }
+        @media (min-width: 768px) { .footer-bottom { flex-direction: row; } }
+        .footer-bottom .legal { font-size: 0.75rem; color: var(--text-steel); }
+
+        /* ── 3D Perspective Zoom Tunnel ── */
+        .tunnel-section { position: relative; height: 800vh; }
+        .tunnel-stage {
+            position: sticky; top: 0; width: 100vw; height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden; background: var(--bg-jet);
+            perspective: 1000px; perspective-origin: 50% 50%;
+        }
+        .tunnel-camera {
+            position: absolute; inset: 0;
+            transform-style: preserve-3d;
+        }
+        .tunnel-word {
+            position: absolute; left: 50%; top: 50%;
+            font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+            white-space: nowrap; will-change: transform, opacity;
+            opacity: 0; pointer-events: none;
+        }
+        .tunnel-word.stroke { color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,0.15); }
+        .tunnel-word.fill-white { color: var(--text-white); text-shadow: 0 0 60px rgba(255,255,255,0.15); }
+        .tunnel-word.fill-red { color: var(--primary); text-shadow: 0 0 80px rgba(255,68,68,0.3); }
+
+        /* ── Pinned Hero CTA with 3D line reveal ── */
+        .hero-cta-pin { position: relative; height: 400vh; }
+        .hero-cta-stage {
+            position: sticky; top: 0; width: 100vw; height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden; background: var(--bg-carbon);
+        }
+        .cta-content { text-align: center; max-width: 56rem; padding: 0 2rem; }
+        .cta-line {
+            will-change: transform, opacity;
+            transform-origin: center bottom;
+        }
+        .counter-strip { display: flex; gap: 4rem; justify-content: center; flex-wrap: wrap; }
+        .counter-item { text-align: center; }
+        .counter-num { font-family: 'Space Grotesk', sans-serif; font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 700; color: var(--primary); }
+        .counter-label { font-size: 0.75rem; color: var(--text-steel); text-transform: uppercase; letter-spacing: 0.2em; margin-top: 0.25rem; }
+
+        /* ── Scroll Animations ── */
+        .split-word { display: inline-block; overflow: hidden; }
+        .split-word .word-inner { display: inline-block; transform: translateY(110%); }
+        .parallax-img { will-change: transform; }
+
+        /* ── Stacking Cards (features) ── */
+        .stack-section { position: relative; }
+        .stack-section .bento { perspective: 1200px; }
+        .stack-card {
+            will-change: transform, opacity;
+            transform-style: preserve-3d;
+            backface-visibility: hidden;
+        }
+
+        /* ── Horizontal scroll ── */
+        .hscroll-section {
+            position: relative;
+        }
+        .hscroll-stage {
+            position: sticky; top: 0;
+            height: 100vh;
+            display: flex; flex-direction: column; justify-content: center;
+            overflow: hidden; padding: 0 3rem;
+            background: var(--bg-carbon);
+        }
+        .hscroll-track { display: flex; gap: 2rem; flex-wrap: nowrap; will-change: transform; }
+        .hscroll-track .program-card { flex: 0 0 380px; min-height: 28rem; }
+        @media (min-width: 768px) { .hscroll-track .program-card { flex: 0 0 420px; } }
+
+        /* ── 3D Magnetic tilt ── */
+        .mag-tilt {
+            transform-style: preserve-3d;
+            will-change: transform;
+            transition: box-shadow 0.3s ease;
+        }
+        .mag-tilt:hover { box-shadow: 0 25px 60px rgba(0,0,0,0.3); }
+
+        /* ── Pricing 3D flip ── */
+        .flip-card { perspective: 1200px; }
+        .flip-inner {
+            transform-style: preserve-3d;
+            will-change: transform;
+            backface-visibility: hidden;
+        }
+
+        /* ── THE TECH section ── */
+        .heading-editorial { font-family: 'Imbue', Georgia, serif; font-style: italic; font-weight: 700; text-transform: uppercase; letter-spacing: -0.03em; line-height: 1; }
+        .tech-header { display: flex; flex-direction: column; gap: 1.5rem; margin-bottom: 5rem; }
+        @media (min-width: 768px) { .tech-header { flex-direction: row; justify-content: space-between; align-items: flex-end; } }
+        .tech-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; transform: translateZ(0); }
+        @media (min-width: 768px) {
+            .tech-grid { grid-template-columns: repeat(12, 1fr); }
+            .tech-span-8 { grid-column: span 8; }
+            .tech-span-4 { grid-column: span 4; }
+            .tech-span-12 { grid-column: 1 / -1; }
+        }
+        .tech-card {
+            background: linear-gradient(145deg, rgba(24, 26, 30, 0.7) 0%, rgba(17, 18, 20, 0.9) 100%);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 2.5rem; padding: 3rem; overflow: hidden;
+            display: flex; flex-direction: column; justify-content: space-between;
+            transition: transform 0.4s cubic-bezier(0.4,0,0.2,1), box-shadow 0.4s cubic-bezier(0.4,0,0.2,1), border-color 0.4s ease;
+            position: relative;
+        }
+        .tech-card::after {
+            content: ''; position: absolute; inset: 0; border-radius: 2.5rem;
+            box-shadow: inset 0 0 0 1px transparent; transition: box-shadow 0.4s ease;
+            pointer-events: none;
+        }
+        .tech-card:hover { border-color: rgba(255,255,255,0.15); box-shadow: 0 20px 50px rgba(0,0,0,0.6); }
+        .tech-card:hover::after { box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05); }
+        .tech-card .module-label { font-size: 0.65rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4em; margin-bottom: 1.5rem; display: block; }
+        .tech-card .module-title { font-family: 'Imbue', Georgia, serif; font-style: italic; font-weight: 700; text-transform: uppercase; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 1.5rem; }
+        .tech-card .module-desc { color: rgba(255,255,255,0.4); font-size: 1rem; line-height: 1.7; }
+        .nutrition-inner { display: flex; flex-direction: column; gap: 2rem; }
+        .nutrition-text { flex: 1; }
+        .nutrition-img { display: flex; justify-content: center; }
+        @media (min-width: 768px) { .nutrition-inner { flex-direction: row; gap: 3rem; align-items: center; } .nutrition-text { flex: 1; } .nutrition-img { flex: 1; } }
+        .phone-frame { max-width: 240px; border-radius: 2.5rem; overflow: hidden; border: 1px solid var(--border-slate); padding: 0.5rem; background: #000; }
+        .phone-frame img { width: 100%; border-radius: 2rem; display: block; }
+        .tech-divider { height: 1px; width: 3rem; background: rgba(255,255,255,0.2); margin-bottom: 1.5rem; }
+        .core-card {
+            background: linear-gradient(135deg, #F5F5EC 0%, #E2E2D6 100%); color: var(--bg-jet); border-radius: 2.5rem;
+            padding: 3rem 3rem; display: flex; flex-direction: column; gap: 2rem; align-items: center;
+            box-shadow: 0 15px 35px rgba(255,255,255,0.05); transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+        .core-card:hover { transform: translateY(-5px); box-shadow: 0 25px 50px rgba(255,255,255,0.1); }
+        @media (min-width: 768px) { .core-card { flex-direction: row; padding: 5rem; } }
+        .pulse-ring {
+            width: 8rem; height: 8rem; border-radius: 50%; border: 10px solid var(--primary);
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+            animation: pulseRing 2.5s ease-in-out infinite;
+        }
+        .pulse-ring-inner { width: 4rem; height: 4rem; border-radius: 50%; border: 6px solid var(--bg-jet); }
+        @media (min-width: 768px) { .pulse-ring { width: 12rem; height: 12rem; border-width: 12px; } .pulse-ring-inner { width: 6rem; height: 6rem; border-width: 8px; } }
+        @keyframes pulseRing { 0%,100% { transform: scale(1); opacity:1; } 50% { transform: scale(1.06); opacity:0.85; } }
+        .btn-system {
+            display: inline-block; background: var(--bg-jet); color: white;
+            padding: 1.2rem 2.5rem; border-radius: 9999px; font-size: 0.65rem;
+            font-weight: 800; text-transform: uppercase; letter-spacing: 0.3em;
+            text-decoration: none; transition: transform 0.2s;
+        }
+        .btn-system:hover { transform: scale(1.04); }
+
+        /* ── INVEST IN YOU pricing ── */
+        .invest-section { padding: 8rem 2rem; border-top: 1px solid var(--border-slate); background: var(--bg-jet); position: relative; z-index: 4; }
+        .invest-grid { display: grid; grid-template-columns: 1fr; gap: 2rem; max-width: 64rem; margin: 0 auto; }
+        @media (min-width: 768px) { .invest-grid { grid-template-columns: 1fr 1fr; } }
+        .plan-card {
+            border-radius: 3rem; padding: 4rem; display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .plan-card.plan-dark { background: linear-gradient(145deg, rgba(24, 26, 30, 0.9), rgba(17, 18, 20, 1)); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08); color: white; transition: transform 0.4s ease, box-shadow 0.4s ease; }
+        .plan-card.plan-dark:hover { transform: translateY(-8px); box-shadow: 0 25px 50px rgba(0,0,0,0.6); }
+        .plan-card.plan-light { background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%); color: var(--bg-jet); position: relative; z-index: 1; border: none; box-shadow: 0 20px 50px rgba(255,255,255,0.1); transition: transform 0.4s ease; }
+        .plan-card.plan-light:hover { transform: translateY(-8px); }
+        .plan-card.plan-light::before {
+            content: ''; position: absolute; inset: -3px; z-index: -1;
+            background: linear-gradient(90deg, var(--primary), #FF8A8A, var(--primary));
+            background-size: 200% 200%; border-radius: 3.2rem;
+            animation: borderGradient 3s linear infinite;
+        }
+        @keyframes borderGradient { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+        .plan-name { font-family: 'Imbue', Georgia, serif; font-style: italic; font-weight: 700; text-transform: uppercase; letter-spacing: 0.15em; font-size: 1.25rem; margin-bottom: 1rem; }
+        .plan-price { font-size: clamp(3.5rem, 8vw, 4.5rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+        .plan-period { font-size: 1rem; opacity: 0.2; text-transform: uppercase; letter-spacing: 0.15em; margin-left: 0.75rem; }
+        .plan-features { list-style: none; margin: 2rem 0 3rem; }
+        .plan-features li { display: flex; align-items: center; gap: 1rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.15em; font-weight: 500; margin-bottom: 1.5rem; }
+        .plan-features li .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+        .plan-dark .plan-features { color: rgba(255,255,255,0.4); }
+        .plan-dark .dot { background: var(--primary); }
+        .plan-light .plan-features { font-weight: 700; color: var(--bg-jet); }
+        .plan-light .dot { background: var(--bg-jet); }
+        .btn-plan {
+            width: 100%; padding: 1.25rem; border-radius: 9999px; font-size: 0.65rem;
+            font-weight: 800; text-transform: uppercase; letter-spacing: 0.3em;
+            cursor: pointer; transition: all 0.2s; border: none;
+        }
+        .btn-plan.btn-outline { border: 1px solid rgba(255,255,255,0.2); background: transparent; color: white; }
+        .btn-plan.btn-outline:hover { background: white; color: var(--bg-jet); }
+        .btn-plan.btn-dark { background: var(--bg-jet); color: white; }
+        .btn-plan.btn-dark:hover { transform: scale(1.02); }
+        .plan-badge { display: inline-block; background: var(--success); color: #000; font-size: 0.6rem; font-weight: 900; padding: 0.35rem 1rem; border-radius: 9999px; letter-spacing: 0.15em; text-transform: uppercase; font-style: italic; }
+
+        /* ── Rome Easter Egg ── */
+        .rome-section {
+            position: relative; width: 100%; min-height: 100vh;
+            display: flex; align-items: center; justify-content: flex-end;
+            overflow: hidden; background: var(--bg-jet);
+        }
+        .rome-img-wrap {
+            position: absolute; inset: 0;
+        }
+        .rome-img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+        .rome-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(180deg, var(--bg-jet) 0%, rgba(10,10,11,0.3) 15%, rgba(10,10,11,0.2) 50%, rgba(10,10,11,0.5) 80%, var(--bg-jet) 100%),
+                        linear-gradient(90deg, rgba(10,10,11,0) 0%, rgba(10,10,11,0.4) 70%, rgba(10,10,11,0.85) 100%);
+        }
+        .rome-text {
+            position: relative; z-index: 2; text-align: right;
+            padding: 2rem 5vw 2rem 2rem; max-width: 40rem;
+        }
+        .rome-quote {
+            font-family: 'Imbue', Georgia, serif; font-style: italic; font-weight: 400;
+            font-size: clamp(2.2rem, 5vw, 4rem); color: white;
+            line-height: 1.25; letter-spacing: -0.01em;
+            text-shadow: 0 4px 40px rgba(0,0,0,0.6);
+        }
+        .rome-small {
+            font-size: 0.6em; opacity: 0.6; font-weight: 300;
+        }
+    </style>
+</head>
+<body>
+
+<div class="ambient-glow ambient-glow-1"></div>
+<div class="ambient-glow ambient-glow-2"></div>
+
+<div class="loader" id="loader">
+    <div class="loader-text">Liftor</div>
+    <div class="loader-bar"><div class="loader-bar-fill" id="loader-fill"></div></div>
+</div>
+
+<section class="hero-scroll" id="hero-scroll">
+    <div class="hero-stage" id="hero-stage">
+        <div class="character-wrap" id="character">
+            <div class="body-part" id="p-body"><img src="svgparts/body.png" width="645" height="387" alt="" draggable="false"></div>
+            <div class="body-part" id="p-left-leg"><img src="svgparts/left-leg.png" width="720" height="1280" alt="" draggable="false"></div>
+            <div class="body-part" id="p-right-leg"><img src="svgparts/right-leg.png" width="720" height="1280" alt="" draggable="false"></div>
+            <div class="body-part" id="p-left-shoulder"><img src="svgparts/left-shoulder.png" width="980" height="980" alt="" draggable="false"></div>
+            <div class="body-part" id="p-right-shoulder"><img src="svgparts/right-shoulder.png" width="980" height="980" alt="" draggable="false"></div>
+            <div class="body-part" id="p-left-arm"><img src="svgparts/left-arm.png" width="820" height="512" alt="" draggable="false"></div>
+            <div class="body-part" id="p-right-arm"><img src="svgparts/right-arm.png" width="820" height="512" alt="" draggable="false"></div>
+            <div class="body-part" id="p-chest-left"><img src="svgparts/chest-left.png" width="225" height="225" alt="" draggable="false"></div>
+            <div class="body-part" id="p-chest-right"><img src="svgparts/chest-right.png" width="225" height="225" alt="" draggable="false"></div>
+            <div class="body-part" id="p-abs"><img src="svgparts/abs.png" width="612" height="439" alt="" draggable="false"></div>
+            <div class="body-part" id="p-left-traps"><img src="svgparts/left-traps.png" width="588" height="602" alt="" draggable="false"></div>
+            <div class="body-part" id="p-right-traps"><img src="svgparts/right-traps.png" width="588" height="602" alt="" draggable="false"></div>
+            <div class="body-part" id="p-left-hand"><img src="svgparts/left-hand.png" width="201" height="251" alt="" draggable="false"></div>
+            <div class="body-part" id="p-right-hand"><img src="svgparts/right-hand.png" width="201" height="251" alt="" draggable="false"></div>
+            <div class="body-part" id="p-face"><img src="svgparts/face.png" width="256" height="256" alt="" draggable="false"></div>
+
+        </div>
+    </div>
+</section>
+
+<nav class="site-nav" id="site-nav">
+    <a href="#" class="nav-logo">
+        <div class="logo-icon-box">
+            <span class="material-symbols-outlined icon">bolt</span>
+        </div>
+        <span class="wordmark">Liftor</span>
+    </a>
+    <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#programs">Methodology</a>
+        <a href="#pricing">Pricing</a>
+    </div>
+    <a href="#" class="btn-cta">Get Started</a>
+</nav>
+
+<!-- ═══ 3D ZOOM TUNNEL ═══ -->
+<section class="tunnel-section" id="tunnel-section">
+    <div class="tunnel-stage" id="tunnel-stage">
+        <div class="tunnel-camera" id="tunnel-camera">
+            <div class="tunnel-word fill-white" data-order="0" style="font-size:clamp(4rem,14vw,11rem);">MAKING</div>
+            <div class="tunnel-word fill-red" data-order="1" style="font-size:clamp(5rem,16vw,13rem);">FITNESS</div>
+            <div class="tunnel-word stroke" data-order="2" style="font-size:clamp(3rem,10vw,8rem);">THE</div>
+            <div class="tunnel-word fill-red" data-order="3" style="font-size:clamp(5rem,16vw,13rem);">EASIEST</div>
+            <div class="tunnel-word fill-white" data-order="4" style="font-size:clamp(4rem,14vw,11rem);">EVER</div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ PINNED HERO CTA ═══ -->
+<section class="hero-cta-pin" id="hero-cta-pin">
+    <div class="hero-cta-stage" id="hero-cta-stage">
+        <div class="cta-content" id="cta-content">
+            <div class="cta-line" id="cta-badge" style="opacity:0;">
+                <div style="display:inline-flex; align-items:center; gap:0.5rem; background:rgba(255,255,255,0.05); border:1px solid var(--border-slate); padding:0.5rem 1rem; border-radius:9999px; margin-bottom:2rem;">
+                    <span style="width:8px; height:8px; border-radius:50%; background:var(--success); animation: pulse 2s infinite;"></span>
+                    <span style="font-size:0.7rem; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:var(--success);">AI-Powered Training</span>
+                </div>
+            </div>
+            <div class="cta-line" id="cta-h1" style="opacity:0;">
+                <h1 class="heading-xl font-display" style="color:var(--text-white); max-width:48rem; margin:0 auto; font-size:clamp(2.5rem, 6vw, 5rem);">
+                    We will transform <span class="text-primary" style="font-style:italic;">With You</span>
+                </h1>
+            </div>
+            <div class="cta-line" id="cta-sub" style="opacity:0;">
+                <p class="text-muted" style="font-size:1.125rem; max-width:36rem; margin:1rem auto 2rem; line-height:1.6;">
+                    Experience the next generation of personal training. Our AI analyzes your biometrics to build a workout plan that evolves as you do.
+                </p>
+            </div>
+            <div class="cta-line" id="cta-counters" style="opacity:0;">
+                <div class="counter-strip" style="margin-bottom:3rem;">
+                    <div class="counter-item"><div class="counter-num" data-count="500">0</div><div class="counter-label">K+ Users</div></div>
+                    <div class="counter-item"><div class="counter-num" data-count="97">0</div><div class="counter-label">% Retention</div></div>
+                    <div class="counter-item"><div class="counter-num" data-count="4.9">0</div><div class="counter-label">App Rating</div></div>
+                </div>
+            </div>
+            <div class="cta-line" id="cta-buttons" style="opacity:0;">
+                <div style="display:flex; flex-wrap:wrap; gap:1rem; justify-content:center;">
+                    <a href="#" class="btn-cta" style="padding:1rem 2.5rem; border-radius:9999px; font-size:1.125rem; box-shadow: 0 12px 40px -8px rgba(var(--primary-rgb),0.4);">Start Your Transformation</a>
+                    <a href="#" style="display:inline-block; padding:1rem 2rem; border-radius:9999px; font-size:1.125rem; font-weight:700; background:rgba(255,255,255,0.08); color:white; text-decoration:none; border:1px solid var(--border-slate);">Watch Demo</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Rome Easter Egg -->
+<section class="rome-section" id="rome-section">
+    <div class="rome-img-wrap">
+        <img src="Untitled design.svg" alt="Roman empire with Liftor" class="rome-img" loading="lazy">
+    </div>
+    <div class="rome-overlay"></div>
+    <div class="rome-text" id="rome-text">
+        <p class="rome-quote">If they had Liftor,<br>Rome would have been<br>built in a day <span class="rome-small">(or 2)</span></p>
+    </div>
+</section>
+
+<section class="section" id="features" style="padding:6rem 2rem; background:var(--bg-jet); position:relative; z-index:2; overflow:hidden; isolation:isolate; transform:translateZ(0);">
+    <div class="section-inner" style="max-width:87.5rem;">
+        <div class="tech-header">
+            <h2 id="features-heading" class="heading-editorial" style="font-size:clamp(3.5rem, 8vw, 6rem); color:var(--text-white);">The Tech</h2>
+            <p style="color:rgba(255,255,255,0.4); font-size:1.125rem; max-width:22rem; line-height:1.7; margin-bottom:0.25rem;" id="features-sub">Precision engineering meets fitness science. Every feature is an evolution.</p>
+        </div>
+        <div class="tech-grid">
+            <!-- Row 1: Visual Nutrition (8 cols) + Bio-Feedback (4 cols) -->
+            <div class="tech-card tech-span-8 stack-card mag-tilt" id="tech-nutrition">
+                <div class="nutrition-inner">
+                    <div class="nutrition-text">
+                        <span class="module-label" style="color:var(--primary);">Module 01</span>
+                        <h3 class="module-title" style="font-size:clamp(2rem,5vw,3.25rem);">Visual Nutrition</h3>
+                        <p class="module-desc">Computer vision eliminates manual logging. Snap, identify, and sync macros instantly.</p>
+                        <div style="margin-top:2.5rem;">
+                            <div class="tech-divider"></div>
+                            <p style="font-size:0.65rem; text-transform:uppercase; letter-spacing:0.15em; font-weight:500; opacity:0.5; font-style:italic;">AI Integration: 99.8% Accuracy</p>
+                        </div>
+                    </div>
+                    <div class="nutrition-img">
+                        <div class="phone-frame"><img src="mockups/nutrition.png" alt="Nutrition App" loading="lazy"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="tech-card tech-span-4 stack-card mag-tilt" id="tech-bio">
+                <div>
+                    <span class="module-label" style="color:var(--success);">Module 02</span>
+                    <h3 class="module-title" style="font-size:clamp(1.75rem,4vw,2.5rem);">Bio-Feedback</h3>
+                </div>
+                <div style="display:flex; justify-content:center; padding:1.5rem 0;">
+                    <div class="phone-frame"><img src="mockups/biofeedback.png" alt="Bio-Feedback" loading="lazy"></div>
+                </div>
+                <p class="module-desc" style="font-size:0.875rem;">Your plan adapts to your daily mental and physical state. Real-time cognitive tracking.</p>
+            </div>
+            <!-- Row 2: Auto Recovery (4 cols) + Core Intelligence (8 cols) -->
+            <div class="tech-card tech-span-4 stack-card mag-tilt" id="tech-recovery">
+                <div>
+                    <span class="module-label" style="color:var(--text-white);">Module 03</span>
+                    <h3 class="module-title" style="font-size:clamp(1.75rem,4vw,2.5rem);">Auto Recovery</h3>
+                </div>
+                <div style="display:flex; justify-content:center; padding:1.5rem 0;">
+                    <div class="phone-frame"><img src="mockups/recovery.png" alt="Recovery" loading="lazy"></div>
+                </div>
+                <p class="module-desc" style="font-size:0.875rem;">Dynamic load adjustment based on sleep quality and stress levels.</p>
+            </div>
+            <div class="core-card tech-span-8 stack-card" id="tech-core">
+                <div style="flex:3;">
+                    <h3 class="heading-editorial" style="font-size:clamp(2.5rem, 6vw, 4.5rem); color:var(--bg-jet); margin-bottom:2rem;">The Core Intelligence.</h3>
+                    <p style="color:rgba(10,10,11,0.6); font-size:1.125rem; line-height:1.7; margin-bottom:2.5rem;">We don't just track. We optimize. Every set, every rep, every calorie is recalculated every second you use the app.</p>
+                    <a href="#" class="btn-system">Explore System Architecture</a>
+                </div>
+                <div style="flex:2; display:flex; justify-content:center;">
+                    <div class="pulse-ring"><div class="pulse-ring-inner"></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="hscroll-section" id="programs" style="height:300vh;">
+    <div class="hscroll-stage">
+        <div style="max-width:80rem; margin:0 auto; width:100%; margin-bottom:2rem;">
+            <h2 id="programs-heading" class="heading-xl font-display" style="color:var(--text-white);">Choose Your Path</h2>
+            <p class="text-muted" style="font-size:1.125rem;" id="programs-sub">Curated training architectures for every ambition.</p>
+        </div>
+        <div class="hscroll-track" id="program-track">
+            <div class="program-card mag-tilt" style="background: var(--gradient-dark); border:1px solid rgba(var(--primary-rgb),0.2);">
+                <div style="font-size:0.65rem; font-weight:800; letter-spacing:0.15em; text-transform:uppercase; color:var(--primary); margin-bottom:1.5rem;">Most Popular</div>
+                <h3 class="heading-lg" style="color:var(--text-white); font-size:1.5rem;">Strength</h3>
+                <p class="text-muted" style="margin-bottom:2rem;">Focus on compound movements and high intensity for maximum power.</p>
+                <ul>
+                    <li><span class="material-symbols-outlined text-primary">check_circle</span> Powerlifting fundamentals</li>
+                    <li><span class="material-symbols-outlined text-primary">check_circle</span> 1RM prediction models</li>
+                    <li><span class="material-symbols-outlined text-primary">check_circle</span> Periodized progression</li>
+                    <li><span class="material-symbols-outlined text-primary">check_circle</span> Competition prep</li>
+                </ul>
+                <button class="btn-card" style="background: var(--primary); color: white;">Select Program</button>
+            </div>
+            <div class="program-card mag-tilt">
+                <h3 class="heading-lg" style="color:var(--text-white); font-size:1.5rem;">Fat Loss</h3>
+                <p class="text-muted" style="margin-bottom:2rem;">Metabolic conditioning paired with precise calorie targeting.</p>
+                <ul>
+                    <li><span class="material-symbols-outlined text-primary">check_circle</span> HIIT integration</li>
+                    <li><span class="material-symbols-outlined text-primary">check_circle</span> Macro optimization</li>
+                    <li><span class="material-symbols-outlined text-primary">check_circle</span> Adaptive deficit</li>
+                    <li><span class="material-symbols-outlined text-primary">check_circle</span> Body recomposition</li>
+                </ul>
+                <button class="btn-card">Select Program</button>
+            </div>
+            <div class="program-card mag-tilt">
+                <h3 class="heading-lg" style="color:var(--text-white); font-size:1.5rem;">Longevity</h3>
+                <p class="text-muted" style="margin-bottom:2rem;">Sustainable fitness focusing on mobility, heart health, and balance.</p>
+                <ul>
+                    <li><span class="material-symbols-outlined text-primary">check_circle</span> Functional training</li>
+                    <li><span class="material-symbols-outlined text-primary">check_circle</span> Joint health protocols</li>
+                    <li><span class="material-symbols-outlined text-primary">check_circle</span> Stress management</li>
+                    <li><span class="material-symbols-outlined text-primary">check_circle</span> Sleep optimization</li>
+                </ul>
+                <button class="btn-card">Select Program</button>
+            </div>
+            <div class="program-card mag-tilt">
+                <h3 class="heading-lg" style="color:var(--text-white); font-size:1.5rem;">Hypertrophy</h3>
+                <p class="text-muted" style="margin-bottom:2rem;">Science-backed volume training for maximum muscle growth.</p>
+                <ul>
+                    <li><span class="material-symbols-outlined text-primary">check_circle</span> Volume periodization</li>
+                    <li><span class="material-symbols-outlined text-primary">check_circle</span> Mind-muscle focus</li>
+                    <li><span class="material-symbols-outlined text-primary">check_circle</span> Tempo training</li>
+                    <li><span class="material-symbols-outlined text-primary">check_circle</span> Nutrition timing</li>
+                </ul>
+                <button class="btn-card">Select Program</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="invest-section" id="pricing">
+    <div style="max-width:87.5rem; margin:0 auto; text-align:center; margin-bottom:5rem;">
+        <h2 id="pricing-heading" class="heading-editorial" style="font-size:clamp(3.5rem, 10vw, 7rem); color:var(--text-white); margin-bottom:2rem;">Invest in You.</h2>
+        <p style="color:rgba(255,255,255,0.4); font-size:1.5rem; font-weight:300;" id="pricing-sub">Choose your level of evolution.</p>
+    </div>
+    <div class="invest-grid">
+        <div class="plan-card plan-dark flip-card"><div class="flip-inner">
+            <div>
+                <h4 class="plan-name">Core</h4>
+                <div style="margin-bottom:3rem;"><span class="plan-price">$19</span><span class="plan-period">/ Mo</span></div>
+                <ul class="plan-features">
+                    <li><span class="dot"></span> AI Personal Trainer</li>
+                    <li><span class="dot"></span> Unlimited Visual Logs</li>
+                    <li><span class="dot"></span> Biometric Sync</li>
+                </ul>
+            </div>
+            <button class="btn-plan btn-outline">Select Plan</button>
+        </div></div>
+        <div class="plan-card plan-light flip-card"><div class="flip-inner">
+            <div>
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:1rem;">
+                    <h4 class="plan-name" style="color:var(--bg-jet);">Elite</h4>
+                    <span class="plan-badge">-40% Year</span>
+                </div>
+                <div style="margin-bottom:3rem;"><span class="plan-price" style="color:var(--bg-jet);">$11</span><span class="plan-period" style="color:var(--bg-jet);">/ Mo</span></div>
+                <ul class="plan-features">
+                    <li><span class="dot"></span> Priority AI Processing</li>
+                    <li><span class="dot"></span> Lab Access</li>
+                    <li><span class="dot"></span> Custom API Integration</li>
+                    <li><span class="dot"></span> Early Feature Beta</li>
+                </ul>
+            </div>
+            <button class="btn-plan btn-dark">Begin Evolution</button>
+        </div></div>
+    </div>
+</section>
+
+<footer class="footer reveal">
+    <div class="footer-inner">
+        <div class="footer-grid">
+            <div>
+                <div class="nav-logo" style="margin-bottom:1.5rem;">
+                    <div class="logo-icon-box"><span class="material-symbols-outlined icon">bolt</span></div>
+                    <span class="wordmark">Liftor</span>
+                </div>
+                <p class="text-muted" style="font-size:0.875rem; margin-bottom:2rem; line-height:1.6;">The world's most advanced AI fitness companion. Engineered for those who demand more from their training.</p>
+            </div>
+            <div>
+                <h4>Product</h4>
+                <ul><li><a href="#">How it works</a></li><li><a href="#">Features</a></li><li><a href="#">Integrations</a></li><li><a href="#">Pricing</a></li></ul>
+            </div>
+            <div>
+                <h4>Company</h4>
+                <ul><li><a href="#">About Us</a></li><li><a href="#">Privacy Policy</a></li><li><a href="#">Terms of Service</a></li><li><a href="#">Contact</a></li></ul>
+            </div>
+            <div>
+                <h4>Download</h4>
+                <p style="font-size:0.875rem; color:var(--text-steel);">App Store / Google Play</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p class="legal">© 2024 Liftor AI. All rights reserved.</p>
+            <div style="display:flex; gap:2rem; font-size:0.75rem; color:var(--text-steel);"><a href="#" style="color:inherit;">Status</a><a href="#" style="color:inherit;">Security</a><a href="#" style="color:inherit;">Cookies</a></div>
+        </div>
+    </div>
+</footer>
+
+<style>@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<script>
+(function() {
+    "use strict";
+    gsap.registerPlugin(ScrollTrigger);
+
+    /* ───────────────────────────────────────
+     *  HERO CHARACTER ASSEMBLY (unchanged)
+     * ─────────────────────────────────────── */
+    var PARTS = {
+        "p-body":           { m: [1.0453, 0, 0, 1.0445, 62.83, 191.88],   z: 1  },
+        "p-left-leg":       { m: [0.2033, 0.0403, -0.0404, 0.2035, 292.72, 428.49], z: 2  },
+        "p-right-leg":      { m: [-0.2036, 0.0388, 0.0389, 0.2038, 502.33, 438.51], z: 2  },
+        "p-left-shoulder":  { m: [0.0646, -0.1866, 0.1866, 0.0646, 75.00, 434.66], z: 3  },
+        "p-right-shoulder": { m: [0, -0.1974, -0.1974, 0, 675.00, 482.00], z: 3  },
+        "p-left-arm":       { m: [0.1632, 0.1065, -0.1065, 0.1632, 274.11, 151.68], z: 4  },
+        "p-right-arm":      { m: [-0.1692, 0.0965, 0.0965, 0.1692, 532.90, 154.21], z: 4  },
+        "p-chest-left":     { m: [0.4667, 0, 0, 0.4667, 302.98, 270.11], z: 5  },
+        "p-chest-right":    { m: [-0.4667, 0, 0, 0.4667, 490.10, 270.21], z: 5  },
+        "p-abs":            { m: [0.1998, 0, 0, 0.1999, 333.07, 385.40], z: 6  },
+        "p-left-traps":     { m: [0.0614, -0.1772, 0.1777, 0.0616, 177.93, 307.86], z: 8  },
+        "p-right-traps":    { m: [0.0490, 0.1810, -0.1816, 0.0492, 592.16, 206.15], z: 8  },
+        "p-left-hand":      { m: [0.8260, -0.2186, -0.2187, -0.8261, 101.02, 632.12], z: 9  },
+        "p-right-hand":     { m: [-0.8242, -0.2255, 0.2256, -0.8243, 655.44, 644.58], z: 9  },
+        "p-face":           { m: [0.5156, 0, 0, 0.5156, 328.32, 126.03], z: 10 }
+    };
+
+    function matStr(m) { return "matrix(" + m.join(",") + ")"; }
+    function offscreenMat(m, dx, dy) { return [m[0], m[1], m[2], m[3], m[4] + dx, m[5] + dy]; }
+
+    var imgSources = [];
+    for (var id in PARTS) {
+        var img = document.querySelector("#" + id + " img");
+        if (img) imgSources.push(img.src);
+    }
+
+    var loaded = 0, total = imgSources.length;
+    var loaderFill = document.getElementById("loader-fill");
+    var loader = document.getElementById("loader");
+
+    function onLoad() {
+        loaded++;
+        loaderFill.style.width = Math.round((loaded / total) * 100) + "%";
+        if (loaded >= total) setTimeout(function() {
+            loader.classList.add("hidden");
+            initScene();
+            initMarketingAnimations();
+        }, 350);
+    }
+    imgSources.forEach(function(s) {
+        var i2 = new Image(); i2.onload = i2.onerror = onLoad; i2.src = s;
+    });
+
+    function scaleCharacter() {
+        var wrap = document.getElementById("character");
+        var sx = (window.innerWidth * 0.82) / 750;
+        var sy = (window.innerHeight * 0.72) / 750;
+        wrap.style.transform = "scale(" + Math.min(sx, sy, 1.5) + ")";
+    }
+    scaleCharacter();
+    window.addEventListener("resize", scaleCharacter);
+
+    function initScene() {
+        for (var id in PARTS) {
+            var el = document.getElementById(id);
+            el.style.zIndex = PARTS[id].z;
+            el.style.opacity = "0";
+            el.style.transform = matStr(PARTS[id].m);
+        }
+
+        var tl = gsap.timeline({
+            scrollTrigger: {
+                trigger: "#hero-scroll",
+                start: "top top", end: "bottom bottom",
+                scrub: 1
+            }
+        });
+
+        function flyIn(partId, dx, dy, pos, dur, ease) {
+            var m = PARTS[partId].m;
+            var fromM = offscreenMat(m, dx, dy);
+            tl.fromTo("#" + partId,
+                { opacity: 0, transform: matStr(fromM) },
+                { opacity: 1, transform: matStr(m), duration: dur || 1, ease: ease || "power3.out" },
+                pos);
+        }
+
+        flyIn("p-body",           0,    -400, 0.1, 1.2, "power3.out");
+        flyIn("p-left-leg",       -200,  400, 1.0, 0.9, "power2.out");
+        flyIn("p-right-leg",       200,  400, 1.1, 0.9, "power2.out");
+        flyIn("p-left-shoulder",  -450,    0, 1.8, 0.9, "power3.out");
+        flyIn("p-right-shoulder",  450,    0, 1.9, 0.9, "power3.out");
+        flyIn("p-left-arm",       -500, -100, 2.5, 0.9, "power2.out");
+        flyIn("p-right-arm",       500, -100, 2.6, 0.9, "power2.out");
+        flyIn("p-chest-left",       0, -200, 3.2, 0.8, "back.out(1.4)");
+        flyIn("p-chest-right",      0, -200, 3.3, 0.8, "back.out(1.4)");
+        flyIn("p-abs",               0,  300, 3.7, 0.8, "power2.out");
+        flyIn("p-left-traps",    -300, -300, 4.2, 0.8, "power2.out");
+        flyIn("p-right-traps",    300, -300, 4.3, 0.8, "power2.out");
+        flyIn("p-face",              0, -500, 4.8, 1.1, "power3.out");
+        flyIn("p-left-hand",     -350,  350, 5.6, 0.9, "power2.out");
+        flyIn("p-right-hand",     350,  350, 5.7, 0.9, "power2.out");
+
+    }
+
+    /* ───────────────────────────────────────────────
+     *  IMMERSIVE MARKETING ANIMATIONS
+     *  3D perspective tunnel + pinned sections
+     *  Inspired by mohitvirli.github.io camera flight
+     * ─────────────────────────────────────────────── */
+    function initMarketingAnimations() {
+
+        /* ─ Nav ─ */
+        var nav = document.getElementById("site-nav");
+        window.addEventListener("scroll", function() {
+            nav.classList.toggle("scrolled", window.scrollY > 100);
+        });
+
+        /* ═══════════════════════════════════════════
+         *  1. 3D ZOOM TUNNEL — each word zooms in,
+         *     holds readable, then flies past camera
+         * ═══════════════════════════════════════════ */
+        (function() {
+            var words = gsap.utils.toArray(".tunnel-word");
+            var count = words.length;
+
+            var tunnelTl = gsap.timeline({
+                scrollTrigger: {
+                    trigger: "#tunnel-section",
+                    start: "top top",
+                    end: "bottom bottom",
+                    scrub: 0.6,
+                    pin: false
+                }
+            });
+
+            var slice = 1 / count;
+            words.forEach(function(w, i) {
+                var s = i * slice;
+                var fadeInEnd  = s + slice * 0.15;
+                var holdEnd    = s + slice * 0.65;
+                var fadeOutEnd = s + slice * 0.95;
+
+                gsap.set(w, { scale: 0.1, opacity: 0, xPercent: -50, yPercent: -50 });
+
+                tunnelTl.to(w, {
+                    scale: 1, opacity: 1, xPercent: -50, yPercent: -50,
+                    duration: fadeInEnd - s,
+                    ease: "power3.out"
+                }, s);
+
+                tunnelTl.to(w, {
+                    scale: 1.15, xPercent: -50, yPercent: -50,
+                    duration: holdEnd - fadeInEnd,
+                    ease: "none"
+                }, fadeInEnd);
+
+                tunnelTl.to(w, {
+                    scale: 12, opacity: 0, xPercent: -50, yPercent: -50,
+                    duration: fadeOutEnd - holdEnd,
+                    ease: "power3.in"
+                }, holdEnd);
+            });
+        })();
+
+        /* ═══════════════════════════════════════════
+         *  2. PINNED HERO CTA — 3D line-by-line
+         *     with proper scroll pacing
+         * ═══════════════════════════════════════════ */
+        (function() {
+            var lines = ["#cta-badge", "#cta-h1", "#cta-sub", "#cta-counters", "#cta-buttons"];
+
+            var ctaTl = gsap.timeline({
+                scrollTrigger: {
+                    trigger: "#hero-cta-pin",
+                    start: "top top",
+                    end: "75% bottom",
+                    scrub: 0.6,
+                    pin: false
+                }
+            });
+
+            lines.forEach(function(sel, i) {
+                var lineStart = i * 0.14;
+                ctaTl.fromTo(sel, {
+                    opacity: 0, y: 50, scale: 0.96
+                }, {
+                    opacity: 1, y: 0, scale: 1,
+                    duration: 0.12, ease: "power3.out"
+                }, lineStart);
+            });
+
+            ctaTl.to({}, { duration: 0.2 }, 0.72);
+
+            ctaTl.to("#cta-content", {
+                scale: 0.9, opacity: 0, y: -50,
+                duration: 0.12
+            }, 0.92);
+        })();
+
+        /* ─ Counter animation ─ */
+        gsap.utils.toArray(".counter-num").forEach(function(el) {
+            var target = parseFloat(el.getAttribute("data-count"));
+            var obj = { val: 0 };
+            ScrollTrigger.create({
+                trigger: el, start: "top 85%", once: true,
+                onEnter: function() {
+                    gsap.to(obj, {
+                        val: target, duration: 2, ease: "power2.out",
+                        onUpdate: function() {
+                            el.textContent = target >= 100 ? Math.round(obj.val) : obj.val.toFixed(1);
+                        }
+                    });
+                }
+            });
+        });
+
+        /* ═══════════════════════════════════════════
+         *  2b. ROME EASTER EGG — fade in
+         * ═══════════════════════════════════════════ */
+        (function() {
+            var romeSection = document.getElementById("rome-section");
+            if (!romeSection) return;
+
+            var tlRome = gsap.timeline({
+                scrollTrigger: { trigger: "#rome-section", start: "top 80%", toggleActions: "play none none reverse" }
+            });
+            tlRome.fromTo(".rome-img-wrap", { scale: 1.15, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.6, ease: "power2.out" });
+
+            gsap.to(".rome-img", {
+                scale: 1.1,
+                ease: "none",
+                scrollTrigger: { trigger: "#rome-section", start: "top bottom", end: "bottom top", scrub: 1 }
+            });
+
+            gsap.fromTo("#rome-text", { opacity: 0, y: 60 }, {
+                opacity: 1, y: 0, duration: 1.4, delay: 0.3, ease: "power3.out",
+                scrollTrigger: { trigger: "#rome-section", start: "top 65%", toggleActions: "play none none reverse" }
+            });
+        })();
+
+        /* ═══════════════════════════════════════════
+         *  3. FEATURES — 3D stacking card reveal
+         * ═══════════════════════════════════════════ */
+        (function() {
+            var heading = document.getElementById("features-heading");
+            splitReveal(heading);
+
+            gsap.fromTo("#features-sub",
+                { opacity: 0, y: 30 },
+                { opacity: 1, y: 0, duration: 1, ease: "power3.out",
+                  scrollTrigger: { trigger: "#features-sub", start: "top 85%", toggleActions: "play none none reverse" }
+                }
+            );
+
+            var cards = gsap.utils.toArray("#features .stack-card");
+            cards.forEach(function(card, i) {
+                var angles = [
+                    { rX: 8, rY: -12, z: -200 },
+                    { rX: 6, rY: 12, z: -180 },
+                    { rX: -6, rY: -10, z: -150 },
+                    { rX: 4, rY: 8, z: -220 },
+                    { rX: -4, rY: 6, z: -160 }
+                ];
+                var a = angles[i % angles.length];
+                gsap.fromTo(card, {
+                    opacity: 0, rotateX: a.rX, rotateY: a.rY, z: a.z,
+                    transformPerspective: 1200, transformOrigin: "center center"
+                }, {
+                    opacity: 1, rotateX: 0, rotateY: 0, z: 0,
+                    duration: 1.4, ease: "power3.out",
+                    scrollTrigger: {
+                        trigger: card, start: "top 95%", end: "top 55%", scrub: 1.2
+                    }
+                });
+            });
+        })();
+
+        /* ═══════════════════════════════════════════
+         *  4. PROGRAMS — pinned horizontal scroll
+         * ═══════════════════════════════════════════ */
+        (function() {
+            var heading = document.getElementById("programs-heading");
+            splitReveal(heading);
+
+            gsap.fromTo("#programs-sub",
+                { opacity: 0, y: 30 },
+                { opacity: 1, y: 0, duration: 1, ease: "power3.out",
+                  scrollTrigger: { trigger: "#programs-sub", start: "top 85%", toggleActions: "play none none reverse" }
+                }
+            );
+
+            var track = document.getElementById("program-track");
+            var cards = track.querySelectorAll(".program-card");
+            var totalWidth = 0;
+            cards.forEach(function(c) { totalWidth += c.offsetWidth + 32; });
+            var moveX = totalWidth - window.innerWidth + 120;
+
+            gsap.to(track, {
+                x: function() { return -moveX; },
+                ease: "none",
+                scrollTrigger: {
+                    trigger: "#programs",
+                    start: "top top",
+                    end: "bottom bottom",
+                    scrub: 0.8
+                }
+            });
+
+            cards.forEach(function(card, i) {
+                gsap.fromTo(card, {
+                    opacity: 0, scale: 0.85, rotateY: 18, transformPerspective: 1200
+                }, {
+                    opacity: 1, scale: 1, rotateY: 0, duration: 1.4,
+                    ease: "power3.out",
+                    scrollTrigger: {
+                        trigger: "#programs",
+                        start: "top " + (92 - i * 6) + "%",
+                        toggleActions: "play none none reverse"
+                    }
+                });
+            });
+        })();
+
+        /* ═══════════════════════════════════════════
+         *  5. PRICING — 3D flip card reveal
+         * ═══════════════════════════════════════════ */
+        (function() {
+            var heading = document.getElementById("pricing-heading");
+            splitReveal(heading);
+
+            gsap.fromTo("#pricing-sub",
+                { opacity: 0, y: 30 },
+                { opacity: 1, y: 0, duration: 1, ease: "power3.out",
+                  scrollTrigger: { trigger: "#pricing-sub", start: "top 85%", toggleActions: "play none none reverse" }
+                }
+            );
+
+            gsap.utils.toArray(".flip-inner").forEach(function(inner, i) {
+                gsap.fromTo(inner, {
+                    rotateY: i === 0 ? -60 : 60,
+                    opacity: 0, transformPerspective: 1200, transformOrigin: i === 0 ? "right center" : "left center"
+                }, {
+                    rotateY: 0, opacity: 1, duration: 1.8, ease: "power3.out",
+                    scrollTrigger: { trigger: inner.parentElement, start: "top 82%", toggleActions: "play none none reverse" }
+                });
+            });
+        })();
+
+        /* ═══════════════════════════════════════════
+         *  6. MAGNETIC 3D TILT (mouse-driven)
+         * ═══════════════════════════════════════════ */
+        gsap.utils.toArray(".mag-tilt").forEach(function(card) {
+            card.addEventListener("mousemove", function(e) {
+                var rect = card.getBoundingClientRect();
+                var cx = rect.left + rect.width / 2;
+                var cy = rect.top + rect.height / 2;
+                var dx = (e.clientX - cx) / (rect.width / 2);
+                var dy = (e.clientY - cy) / (rect.height / 2);
+                gsap.to(card, {
+                    rotateY: dx * 6, rotateX: -dy * 6, scale: 1.02,
+                    transformPerspective: 1000,
+                    duration: 0.4, ease: "power2.out", overwrite: true
+                });
+            });
+            card.addEventListener("mouseleave", function() {
+                gsap.to(card, {
+                    rotateY: 0, rotateX: 0, scale: 1, duration: 0.7, ease: "elastic.out(1, 0.4)", overwrite: true
+                });
+            });
+        });
+
+        /* ─ Phone Frames Parallax ─ */
+        gsap.utils.toArray(".phone-frame").forEach(function(frame) {
+            gsap.to(frame, {
+                y: -30,
+                ease: "none",
+                scrollTrigger: {
+                    trigger: frame,
+                    start: "top bottom",
+                    end: "bottom top",
+                    scrub: 1
+                }
+            });
+        });
+
+        /* ═══════════════════════════════════════════
+         *  7. FOOTER — stagger reveal
+         * ═══════════════════════════════════════════ */
+        var footer = document.querySelector(".footer");
+        if (footer) {
+            gsap.fromTo(footer, { opacity: 0, y: 60 }, {
+                opacity: 1, y: 0, duration: 1, ease: "power3.out",
+                scrollTrigger: { trigger: footer, start: "top 90%", toggleActions: "play none none reverse" }
+            });
+            var footerGrid = document.querySelector(".footer-grid");
+            if (footerGrid) {
+                gsap.fromTo(footerGrid.children,
+                    { opacity: 0, y: 40 },
+                    { opacity: 1, y: 0, duration: 0.8, stagger: 0.12, ease: "power3.out",
+                      scrollTrigger: { trigger: footerGrid, start: "top 85%", toggleActions: "play none none reverse" }
+                    }
+                );
+            }
+        }
+
+        /* ─ Text split utility ─ */
+        function splitReveal(heading) {
+            if (!heading) return;
+            function wrapTextNodes(parent) {
+                var nodes = Array.from(parent.childNodes);
+                nodes.forEach(function(node) {
+                    if (node.nodeType === 3) {
+                        var words = node.textContent.split(/(\s+)/);
+                        var frag = document.createDocumentFragment();
+                        words.forEach(function(w) {
+                            if (w.match(/^\s+$/)) { frag.appendChild(document.createTextNode(" ")); return; }
+                            if (w === "") return;
+                            var outer = document.createElement("span");
+                            outer.className = "split-word";
+                            var inner = document.createElement("span");
+                            inner.className = "word-inner";
+                            inner.textContent = w;
+                            outer.appendChild(inner);
+                            frag.appendChild(outer);
+                        });
+                        parent.replaceChild(frag, node);
+                    } else if (node.nodeType === 1) {
+                        wrapTextNodes(node);
+                    }
+                });
+            }
+            wrapTextNodes(heading);
+            heading.style.opacity = "1";
+            heading.style.transform = "none";
+            gsap.fromTo(heading.querySelectorAll(".word-inner"),
+                { y: "110%", rotateX: -30 },
+                { y: "0%", rotateX: 0, duration: 1.2, stagger: 0.12, ease: "power4.out",
+                  scrollTrigger: { trigger: heading, start: "top 82%", toggleActions: "play none none reverse" }
+                }
+            );
+        }
+
+        /* ─ Subtle mouse parallax on tunnel words ─ */
+        var tunnelStage = document.getElementById("tunnel-stage");
+        if (tunnelStage) {
+            tunnelStage.addEventListener("mousemove", function(e) {
+                var xPct = (e.clientX / window.innerWidth - 0.5) * 2;
+                var yPct = (e.clientY / window.innerHeight - 0.5) * 2;
+                gsap.utils.toArray(".tunnel-word").forEach(function(w, i) {
+                    gsap.to(w, {
+                        x: xPct * (10 + i * 5), y: yPct * (8 + i * 3),
+                        duration: 0.6, ease: "power2.out", overwrite: "auto"
+                    });
+                });
+            });
+        }
+    }
+})();
+</script>
+</body>
+</html>
