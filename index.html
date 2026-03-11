@@ -102,20 +102,90 @@
             z-index: 100;
             display: flex; align-items: center; justify-content: space-between;
             padding: 0.5rem 0.5rem 0.5rem 1.25rem;
-            background: rgba(22, 22, 24, 0.6);
-            backdrop-filter: blur(24px) saturate(180%);
-            -webkit-backdrop-filter: blur(24px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: transparent;
             border-radius: 9999px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            box-shadow:
+                0 20px 40px rgba(0, 0, 0, 0.45),
+                inset 0 1px 1px rgba(255, 255, 255, 0.25),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.35);
+            transition: top 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s ease;
         }
         .site-nav.scrolled {
             top: 1rem;
-            background: rgba(15, 15, 17, 0.85);
-            border-color: rgba(255, 255, 255, 0.12);
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-            padding: 0.5rem 0.5rem 0.5rem 1.25rem;
+            box-shadow:
+                0 30px 60px rgba(0, 0, 0, 0.55),
+                inset 0 1px 1px rgba(255, 255, 255, 0.35),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Layer 0 — Distortion: captures backdrop via backdrop-filter, warps via filter */
+        .nav-lg-distort {
+            position: absolute; inset: 0; z-index: 0;
+            backdrop-filter: blur(0.5px);
+            -webkit-backdrop-filter: blur(0.5px);
+            filter: url(#lg-distort-body);
+            isolation: isolate;
+        }
+
+        /* Layer 1 — Edge refraction: stronger distortion on borders */
+        .nav-lg-edge {
+            position: absolute; z-index: 1; pointer-events: none;
+            backdrop-filter: blur(0px);
+            -webkit-backdrop-filter: blur(0px);
+            filter: url(#lg-distort-edge);
+            isolation: isolate;
+        }
+        .nav-lg-edge.top    { top: 0; left: 0; right: 0; height: 10px; }
+        .nav-lg-edge.bottom { bottom: 0; left: 0; right: 0; height: 10px; }
+        .nav-lg-edge.left   { top: 0; bottom: 0; left: 0; width: 24px; }
+        .nav-lg-edge.right  { top: 0; bottom: 0; right: 0; width: 24px; }
+
+        /* Layer 2 — Frosted blur (semi-transparent so distortion bleeds through) */
+        .nav-lg-frost {
+            position: absolute; inset: 0; z-index: 2;
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            opacity: 0.55;
+        }
+
+        /* Layer 3 — Tinted overlay */
+        .nav-glass-tint {
+            position: absolute; inset: 0; z-index: 3;
+            border-radius: inherit;
+            background: linear-gradient(135deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.02) 50%, rgba(255,255,255,0.05) 100%),
+                        rgba(18, 18, 20, 0.22);
+            pointer-events: none;
+        }
+
+        /* Layer 4 — Specular shine */
+        .nav-glass-specular {
+            position: absolute; inset: 0; z-index: 4;
+            border-radius: inherit; overflow: hidden;
+            opacity: 0.12;
+            mix-blend-mode: overlay;
+            filter: url(#lg-specular);
+            background: rgba(255,255,255,0.5);
+            pointer-events: none;
+        }
+
+        /* Layer 5 — Top-edge glossy rim */
+        .site-nav::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            z-index: 5;
+            padding: 1.5px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0) 30%, rgba(255,255,255,0.04) 100%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+        .site-nav.scrolled::before {
+            background: linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0) 30%, rgba(255,255,255,0.08) 100%);
         }
         .nav-logo { display: flex; align-items: center; gap: 0.75rem; transition: transform 0.3s ease; text-decoration: none; }
         .nav-logo:hover { transform: scale(1.02); }
@@ -131,14 +201,20 @@
         .nav-links { display: none; }
         @media (min-width: 768px) {
             .nav-links { display: flex; align-items: center; gap: 2.5rem; position: absolute; left: 50%; transform: translateX(-50%); }
-            .nav-links a { font-size: 0.875rem; font-weight: 500; color: var(--text-mist); text-decoration: none; transition: color 0.3s ease, text-shadow 0.3s ease; }
+            .nav-links a { font-family: 'Imbue', Georgia, serif; font-size: 1rem; font-weight: 500; color: var(--text-mist); text-decoration: none; letter-spacing: -0.01em; transition: color 0.3s ease, text-shadow 0.3s ease; }
             .nav-links a:hover { color: var(--text-white); text-shadow: 0 0 10px rgba(255,255,255,0.3); }
         }
         .btn-cta {
             position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center;
-            background: var(--primary); color: var(--text-white);
-            padding: 0.65rem 1.25rem; border-radius: 10px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.15) 0%, transparent 40%, rgba(0,0,0,0.10) 100%), var(--primary);
+            color: var(--text-white);
+            padding: 0.65rem 1.25rem; border-radius: 9999px;
             font-size: 0.875rem; font-weight: 600; text-decoration: none;
+            border: 1px solid rgba(255,255,255,0.18);
+            box-shadow:
+                0 4px 12px rgba(0,0,0,0.3),
+                inset 0 1px 1px rgba(255,255,255,0.35),
+                inset 0 -1px 1px rgba(0,0,0,0.25);
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); z-index: 1;
         }
         .btn-cta::before {
@@ -147,7 +223,13 @@
             transition: left 0.5s ease; z-index: -1;
         }
         .btn-cta:hover::before { left: 100%; }
-        .btn-cta:hover { transform: scale(1.02); box-shadow: 0 6px 20px rgba(255,68,68,0.4); }
+        .btn-cta:hover {
+            transform: scale(1.02);
+            box-shadow:
+                0 6px 20px rgba(255,68,68,0.4),
+                inset 0 1px 1px rgba(255,255,255,0.4),
+                inset 0 -1px 1px rgba(0,0,0,0.3);
+        }
 
         /* ── Marketing sections (from code.html) ── */
         .section { padding: 6rem 1.5rem; }
@@ -428,6 +510,27 @@
 </head>
 <body>
 
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+    <filter id="lg-specular" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="5" result="specNoise"/>
+        <feSpecularLighting in="specNoise" surfaceScale="5" specularConstant="0.8" specularExponent="30" lighting-color="white" result="specOut">
+            <feDistantLight azimuth="235" elevation="50"/>
+        </feSpecularLighting>
+        <feComposite in="specOut" in2="SourceAlpha" operator="in" result="specClipped"/>
+    </filter>
+</svg>
+
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg" color-interpolation-filters="sRGB">
+    <filter id="lg-distort-body" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="turbulence" baseFrequency="0.015 0.08" numOctaves="2" seed="3" result="turb"/>
+        <feDisplacementMap in="SourceGraphic" in2="turb" scale="10" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="lg-distort-edge" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="turbulence" baseFrequency="0.01 0.12" numOctaves="2" seed="7" result="turb"/>
+        <feDisplacementMap in="SourceGraphic" in2="turb" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+</svg>
+
 <div class="ambient-glow ambient-glow-1"></div>
 <div class="ambient-glow ambient-glow-2"></div>
 
@@ -460,18 +563,28 @@
 </section>
 
 <nav class="site-nav" id="site-nav">
-    <a href="#" class="nav-logo">
+    <!-- Liquid glass layers -->
+    <div class="nav-lg-distort"></div>
+    <div class="nav-lg-edge top"></div>
+    <div class="nav-lg-edge bottom"></div>
+    <div class="nav-lg-edge left"></div>
+    <div class="nav-lg-edge right"></div>
+    <div class="nav-lg-frost"></div>
+    <div class="nav-glass-tint"></div>
+    <div class="nav-glass-specular"></div>
+
+    <a href="#" class="nav-logo" style="position:relative;z-index:5;">
         <div class="logo-icon-box">
             <span class="material-symbols-outlined icon">bolt</span>
         </div>
         <span class="wordmark">Liftor</span>
     </a>
-    <div class="nav-links">
+    <div class="nav-links" style="z-index:5;">
         <a href="#features">Features</a>
         <a href="#programs">Methodology</a>
         <a href="#pricing">Pricing</a>
     </div>
-    <a href="#" class="btn-cta">Get Started</a>
+    <a href="#" class="btn-cta" style="position:relative;z-index:5;">Get Started</a>
 </nav>
 
 <!-- ═══ 3D ZOOM TUNNEL ═══ -->
